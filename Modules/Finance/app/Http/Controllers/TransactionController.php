@@ -245,7 +245,7 @@ class TransactionController extends Controller
 
             // Apply new transaction impact on the appropriate account
             $targetAccount = $oldAccountId !== $newAccountId
-                ? Account::find($newAccountId)
+                ? Account::where('user_id', auth()->id())->findOrFail($newAccountId)
                 : $transaction->account;
 
             if ($newType === 'income') {
@@ -328,8 +328,9 @@ class TransactionController extends Controller
         $newDescription = array_key_exists('description', $validated) ? $validated['description'] : null;
         $newNotes = array_key_exists('notes', $validated) ? $validated['notes'] : null;
 
-        $newFromAccount = Account::findOrFail($newFromAccountId);
-        $newToAccount = Account::findOrFail($newToAccountId);
+        $ownAccounts = Account::where('user_id', auth()->id());
+        $newFromAccount = (clone $ownAccounts)->findOrFail($newFromAccountId);
+        $newToAccount = (clone $ownAccounts)->findOrFail($newToAccountId);
 
         // Convert the credit (destination) side for cross-currency transfers so the
         // received amount reflects the exchange rate instead of the raw source amount.
