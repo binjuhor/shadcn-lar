@@ -258,7 +258,7 @@ class TransactionApiController extends Controller
 
         $validated = $request->validate([
             'type' => ['sometimes', 'in:income,expense'],
-            'account_id' => ['sometimes', 'exists:finance_accounts,id'],
+            'account_id' => ['sometimes', Rule::exists('finance_accounts', 'id')->where('user_id', auth()->id())],
             'category_id' => ['nullable', 'exists:finance_categories,id'],
             'amount' => ['sometimes', 'numeric', 'min:0.01'],
             'description' => ['nullable', 'string', 'max:255'],
@@ -289,7 +289,7 @@ class TransactionApiController extends Controller
 
             // Apply the new impact on the target account (may differ from old)
             $targetAccount = ($newAccountId !== $oldAccountId)
-                ? Account::findOrFail($newAccountId)
+                ? Account::where('user_id', auth()->id())->findOrFail($newAccountId)
                 : $transaction->account->fresh();
 
             if ($newType === 'income') {
