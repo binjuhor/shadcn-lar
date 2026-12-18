@@ -52,6 +52,8 @@ class ExchangeRateApiController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $this->authorize('exchange-rates.manage');
+
         $validated = $request->validate([
             'base_currency' => ['required', 'string', 'size:3', 'exists:currencies,code'],
             'target_currency' => ['required', 'string', 'size:3', 'exists:currencies,code', 'different:base_currency'],
@@ -85,6 +87,8 @@ class ExchangeRateApiController extends Controller
      */
     public function update(Request $request, ExchangeRate $exchangeRate): JsonResponse
     {
+        $this->authorize('exchange-rates.manage');
+
         $validated = $request->validate([
             'rate' => ['sometimes', 'numeric', 'gt:0'],
             'bid_rate' => ['nullable', 'numeric', 'gt:0'],
@@ -103,6 +107,8 @@ class ExchangeRateApiController extends Controller
 
     public function destroy(ExchangeRate $exchangeRate): JsonResponse
     {
+        $this->authorize('exchange-rates.manage');
+
         $exchangeRate->delete();
 
         return response()->json([
@@ -179,6 +185,8 @@ class ExchangeRateApiController extends Controller
 
     public function fetchRates(Request $request): JsonResponse
     {
+        $this->authorize('exchange-rates.manage');
+
         $validated = $request->validate([
             'provider' => ['required', 'in:exchangerate_api,open_exchange_rates,vietcombank,payoneer'],
         ]);

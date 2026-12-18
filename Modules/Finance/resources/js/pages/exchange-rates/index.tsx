@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { router, Link } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import { AuthenticatedLayout } from '@/layouts'
+import { usePermission } from '@/hooks/use-permission'
 import { Main } from '@/components/layout/main'
 import { Button } from '@/components/ui/button'
 import {
@@ -106,6 +107,9 @@ export default function ExchangeRatesIndex({
   providers,
 }: Props) {
   const { t } = useTranslation()
+  const { checkPermission } = usePermission()
+  // Rates are global: only admins may add, edit, delete or fetch them.
+  const canManage = checkPermission('exchange-rates.manage')
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [selectedRate, setSelectedRate] = useState<ExchangeRate | null>(null)
   const [isFetching, setIsFetching] = useState(false)
@@ -167,6 +171,7 @@ export default function ExchangeRatesIndex({
               {t('page.exchange_rates.description')}
             </p>
           </div>
+          {canManage && (
           <div className="flex gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -202,6 +207,7 @@ export default function ExchangeRatesIndex({
               </Link>
             </Button>
           </div>
+          )}
         </div>
 
         {/* Current Rates Summary */}
@@ -357,6 +363,7 @@ export default function ExchangeRatesIndex({
                         {formatDateTime(rate.rate_date)}
                       </TableCell>
                       <TableCell>
+                        {canManage && (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -384,6 +391,7 @@ export default function ExchangeRatesIndex({
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))
