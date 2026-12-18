@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\Rule;
 use Inertia\{Inertia, Response};
 use Modules\Finance\Models\{Account, Currency, SavingsContribution, SavingsGoal, Transaction};
 use Modules\Finance\Services\SavingsGoalService;
@@ -69,7 +70,7 @@ class SavingsGoalController extends Controller
             'target_amount' => ['required', 'integer', 'min:1'],
             'currency_code' => ['required', 'string', 'size:3', 'exists:currencies,code'],
             'target_date' => ['nullable', 'date', 'after:today'],
-            'target_account_id' => ['nullable', 'exists:finance_accounts,id'],
+            'target_account_id' => ['nullable', Rule::exists('finance_accounts', 'id')->where('user_id', auth()->id())],
             'is_active' => ['boolean'],
         ]);
 
@@ -145,7 +146,7 @@ class SavingsGoalController extends Controller
             'target_amount' => ['sometimes', 'integer', 'min:1'],
             'currency_code' => ['sometimes', 'string', 'size:3', 'exists:currencies,code'],
             'target_date' => ['nullable', 'date'],
-            'target_account_id' => ['nullable', 'exists:finance_accounts,id'],
+            'target_account_id' => ['nullable', Rule::exists('finance_accounts', 'id')->where('user_id', auth()->id())],
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
@@ -263,7 +264,7 @@ class SavingsGoalController extends Controller
         $this->authorize('contribute', $savingsGoal);
 
         $validated = $request->validate([
-            'from_account_id' => ['required', 'exists:finance_accounts,id'],
+            'from_account_id' => ['required', Rule::exists('finance_accounts', 'id')->where('user_id', auth()->id())],
             'amount' => ['required', 'integer', 'min:1'],
             'transfer_date' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:500'],
