@@ -16,11 +16,13 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    private const SUPER_ADMIN = 'Super Admin';
+
     public function __construct()
     {
         $this->middleware('can:users.view')->only(['index', 'show']);
         $this->middleware('can:users.create')->only(['create', 'store']);
-        $this->middleware('can:users.edit')->only(['edit', 'update']);
+        $this->middleware('can:users.edit')->only(['edit', 'update', 'bulkAssignRoles']);
         $this->middleware('can:users.delete')->only(['destroy']);
     }
 
@@ -68,6 +70,8 @@ class UserController extends Controller
 
     public function store(UserRequest $request): RedirectResponse
     {
+        $this->ensureCanAssignRoles((array) $request->input('roles', []));
+
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
@@ -104,6 +108,8 @@ class UserController extends Controller
 
     public function update(UserRequest $request, User $user): RedirectResponse
     {
+        $this->ensureCanAssignRoles((array) $request->input('roles', []), [$user]);
+
         $data = [
             'name' => $request->name,
             'email' => $request->email,
@@ -153,10 +159,41 @@ class UserController extends Controller
 
         $users = User::whereIn('id', $request->user_ids)->get();
 
+        $this->ensureCanAssignRoles($request->roles, $users);
+
         foreach ($users as $user) {
             $user->syncRoles($request->roles);
         }
 
         return back()->with('success', 'Roles assigned to '.count($request->user_ids).' users.');
+    }
+
+    /**
+     * Only a Super Admin may grant the Super Admin role or modify a Super Admin account.
+     * Super Admin bypasses every gate (see PermissionServiceProvider), so letting anyone
+     * else hand it out turns "users.edit" (or worse) into full control of the app.
+     *
+     * @param  array<int, string>  $roles  Role names about to be assigned.
+     * @param  iterable<User>  $targets  Users whose roles or account will change.
+     */
+    private function ensureCanAssignRoles(array $roles, iterable $targets = []): void
+    {
+        if (auth()->user()?->hasRole(self::SUPER_ADMIN)) {
+            return;
+        }
+
+        abort_if(
+            in_array(self::SUPER_ADMIN, $roles, true),
+            403,
+            'Only a Super Admin can assign the Super Admin role.'
+        );
+
+        foreach ($targets as $target) {
+            abort_if(
+                $target->hasRole(self::SUPER_ADMIN),
+                403,
+                'Only a Super Admin can modify a Super Admin account.'
+            );
+        }
     }
 }
