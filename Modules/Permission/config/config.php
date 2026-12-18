@@ -23,6 +23,9 @@ return [
         'product-tags' => ['view', 'create', 'edit', 'delete'],
         'orders' => ['view', 'create', 'edit', 'delete'],
 
+        // Finance Module (exchange rates are global, shared by every user)
+        'exchange-rates' => ['manage'],
+
         // User Management
         'users' => ['view', 'create', 'edit', 'delete'],
 
@@ -38,6 +41,7 @@ return [
             'posts.*', 'categories.*', 'tags.*',
             'products.*', 'product-categories.*', 'product-tags.*', 'orders.*',
             'users.*', 'roles.*', 'permissions.*',
+            'exchange-rates.*',
         ],
 
         'Editor' => [

@@ -59,6 +59,8 @@ class ExchangeRateController extends Controller
 
     public function create(): Response
     {
+        $this->authorize('exchange-rates.manage');
+
         $currencies = Currency::orderBy('code')->get();
 
         return Inertia::render('Finance::exchange-rates/create', [
@@ -68,6 +70,8 @@ class ExchangeRateController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('exchange-rates.manage');
+
         $validated = $request->validate([
             'base_currency' => ['required', 'string', 'size:3', 'exists:currencies,code'],
             'target_currency' => ['required', 'string', 'size:3', 'exists:currencies,code', 'different:base_currency'],
@@ -93,6 +97,8 @@ class ExchangeRateController extends Controller
 
     public function edit(ExchangeRate $exchangeRate): Response
     {
+        $this->authorize('exchange-rates.manage');
+
         $currencies = Currency::orderBy('code')->get();
 
         return Inertia::render('Finance::exchange-rates/edit', [
@@ -103,6 +109,8 @@ class ExchangeRateController extends Controller
 
     public function update(Request $request, ExchangeRate $exchangeRate): RedirectResponse
     {
+        $this->authorize('exchange-rates.manage');
+
         $validated = $request->validate([
             'base_currency' => ['sometimes', 'string', 'size:3', 'exists:currencies,code'],
             'target_currency' => ['sometimes', 'string', 'size:3', 'exists:currencies,code'],
@@ -119,6 +127,8 @@ class ExchangeRateController extends Controller
 
     public function destroy(ExchangeRate $exchangeRate): RedirectResponse
     {
+        $this->authorize('exchange-rates.manage');
+
         $exchangeRate->delete();
 
         return Redirect::route('dashboard.finance.exchange-rates.index')
@@ -127,6 +137,8 @@ class ExchangeRateController extends Controller
 
     public function fetchRates(Request $request, ExchangeRateService $service): RedirectResponse
     {
+        $this->authorize('exchange-rates.manage');
+
         $validated = $request->validate([
             'provider' => ['required', 'in:exchangerate_api,open_exchange_rates,vietcombank,payoneer,all'],
             'account_only' => ['nullable', 'boolean'],

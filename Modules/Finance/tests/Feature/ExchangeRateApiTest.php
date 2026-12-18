@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\Finance\Models\{Currency, ExchangeRate};
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class ExchangeRateApiTest extends TestCase
@@ -19,6 +20,9 @@ class ExchangeRateApiTest extends TestCase
         parent::setUp();
 
         $this->user = User::factory()->create();
+        // Exchange rates are global; managing them is an admin-only permission.
+        Permission::findOrCreate('exchange-rates.manage', 'web');
+        $this->user->givePermissionTo('exchange-rates.manage');
 
         Currency::insert([
             ['code' => 'USD', 'name' => 'US Dollar', 'symbol' => '$', 'decimal_places' => 2, 'is_default' => true],
