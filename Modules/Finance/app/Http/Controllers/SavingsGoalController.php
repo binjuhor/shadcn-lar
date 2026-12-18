@@ -221,6 +221,8 @@ class SavingsGoalController extends Controller
     public function unlinkContribution(SavingsGoal $savingsGoal, SavingsContribution $contribution): RedirectResponse
     {
         $this->authorize('update', $savingsGoal);
+        // The contribution is bound by id alone: make sure it belongs to the authorized goal.
+        abort_unless($contribution->savings_goal_id === $savingsGoal->id, 404);
 
         $this->savingsGoalService->unlinkContribution($contribution);
 
