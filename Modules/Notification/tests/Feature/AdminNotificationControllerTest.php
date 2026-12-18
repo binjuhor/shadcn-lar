@@ -5,6 +5,7 @@ namespace Modules\Notification\Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Laravel\Sanctum\Sanctum;
 use Modules\Notification\{
     Enums\NotificationCategory,
     Enums\NotificationChannel,
@@ -121,6 +122,27 @@ class AdminNotificationControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonCount(1, 'users');
         $response->assertJsonPath('users.0.label', 'Xylocarp Doe');
+    }
+
+    public function test_regular_user_cannot_search_users(): void
+    {
+        User::factory()->create(['name' => 'Xylocarp Doe', 'email' => 'xylocarp@example.com']);
+
+        $this->actingAs($this->user)
+            ->getJson(route('dashboard.notifications.search-users', ['q' => '']))
+            ->assertForbidden()
+            ->assertJsonMissing(['description' => 'xylocarp@example.com']);
+    }
+
+    public function test_regular_user_cannot_search_users_through_the_api(): void
+    {
+        User::factory()->create(['name' => 'Xylocarp Doe', 'email' => 'xylocarp@example.com']);
+
+        Sanctum::actingAs($this->user);
+
+        $this->getJson('/api/v1/notification/admin/users/search?q=')
+            ->assertForbidden()
+            ->assertJsonMissing(['description' => 'xylocarp@example.com']);
     }
 
     public function test_regular_user_cannot_send_notifications(): void

@@ -113,6 +113,9 @@ class AdminNotificationController extends Controller
 
     public function searchUsers(Request $request): JsonResponse
     {
+        // Only senders need to look up recipients; otherwise this lists every user's name and email.
+        $this->authorize('send', NotificationTemplate::class);
+
         $search = $request->get('q', '');
 
         $users = User::query()
