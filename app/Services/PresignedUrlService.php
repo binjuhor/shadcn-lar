@@ -10,16 +10,31 @@ use InvalidArgumentException;
 
 class PresignedUrlService
 {
-    private const ALLOWED_BUCKETS = [
-        'uploads/images',
-        'uploads/avatars',
-        'uploads/attachments',
+    private const IMAGE_TYPES = [
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        'gif' => 'image/gif',
+    ];
+
+    /**
+     * Allowed extension => MIME type per bucket. Anything else (HTML, SVG, scripts...)
+     * would be served from the public storage domain and could run in a browser.
+     */
+    private const ALLOWED_TYPES = [
+        'uploads/images' => self::IMAGE_TYPES,
+        'uploads/avatars' => self::IMAGE_TYPES,
+        'uploads/attachments' => self::IMAGE_TYPES + ['pdf' => 'application/pdf'],
     ];
 
     private const DEFAULT_EXPIRY_MINUTES = 10;
 
     private const MAX_FILE_SIZE = 10485760; // 10MB
 
+    /**
+     * @param  bool  $unique  Kept for backwards compatibility; keys are now always unique.
+     */
     public function generateUploadUrl(
         string $bucketId,
         string $filename,
@@ -29,8 +44,9 @@ class PresignedUrlService
     ): array {
         $this->validateBucketId($bucketId);
         $this->validateContentLength($contentLength);
+        $this->validateFileType($bucketId, $filename, $mimeType);
 
-        $path = $this->buildPath($bucketId, $filename, $unique);
+        $path = $this->buildPath($bucketId, $filename);
         $client = $this->getS3Client();
         $bucket = config('filesystems.disks.r2.bucket');
 
@@ -57,9 +73,21 @@ class PresignedUrlService
 
     private function validateBucketId(string $bucketId): void
     {
-        if (! in_array($bucketId, self::ALLOWED_BUCKETS, true)) {
+        if (! array_key_exists($bucketId, self::ALLOWED_TYPES)) {
             throw new InvalidArgumentException(
-                "Invalid bucket ID: {$bucketId}. Allowed: ".implode(', ', self::ALLOWED_BUCKETS)
+                "Invalid bucket ID: {$bucketId}. Allowed: ".implode(', ', array_keys(self::ALLOWED_TYPES))
+            );
+        }
+    }
+
+    private function validateFileType(string $bucketId, string $filename, string $mimeType): void
+    {
+        $allowed = self::ALLOWED_TYPES[$bucketId];
+        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        if (! isset($allowed[$extension]) || $allowed[$extension] !== strtolower($mimeType)) {
+            throw new InvalidArgumentException(
+                'File type not allowed. Allowed extensions: '.implode(', ', array_keys($allowed)).'.'
             );
         }
     }
@@ -73,15 +101,17 @@ class PresignedUrlService
         }
     }
 
-    private function buildPath(string $bucketId, string $filename, bool $unique): string
+    /**
+     * Keys always start with a UUID: a predictable key would let one user overwrite
+     * another user's file that happens to share a name in the same month.
+     */
+    private function buildPath(string $bucketId, string $filename): string
     {
-        $extension = pathinfo($filename, PATHINFO_EXTENSION);
+        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
         $slug = Str::slug(pathinfo($filename, PATHINFO_FILENAME));
         $date = now();
 
-        $name = $unique
-            ? Str::uuid()."_{$slug}"
-            : $slug;
+        $name = Str::uuid().($slug !== '' ? "_{$slug}" : '');
 
         return "{$bucketId}/{$date->format('Y')}/{$date->format('m')}/{$name}.{$extension}";
     }
