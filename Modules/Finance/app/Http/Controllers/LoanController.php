@@ -182,6 +182,8 @@ class LoanController extends Controller
     public function destroyRepayment(Loan $loan, LoanRepayment $repayment): RedirectResponse
     {
         $this->authorize('update', $loan);
+        // The repayment is bound by id alone: make sure it belongs to the authorized loan.
+        abort_unless($repayment->loan_id === $loan->id, 404);
 
         $this->loanService->deleteRepayment($repayment);
 
