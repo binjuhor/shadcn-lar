@@ -188,7 +188,8 @@ class SavingsGoalService
     public function transferToGoal(SavingsGoal $goal, array $data): SavingsContribution
     {
         return DB::transaction(function () use ($goal, $data) {
-            $account = Account::findOrFail($data['from_account_id']);
+            // Scope to the goal owner so a goal can only be funded from its owner's accounts.
+            $account = Account::where('user_id', $goal->user_id)->findOrFail($data['from_account_id']);
             $goalAmount = abs($data['amount']); // amount in goal currency (what user entered)
 
             // Convert goal currency amount to account currency to know how much to deduct
@@ -231,7 +232,7 @@ class SavingsGoalService
             return;
         }
 
-        $account = Account::find($goal->target_account_id);
+        $account = Account::where('user_id', $goal->user_id)->find($goal->target_account_id);
 
         if (! $account) {
             return;
