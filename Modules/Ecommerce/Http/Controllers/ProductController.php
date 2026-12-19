@@ -95,7 +95,8 @@ class ProductController extends Controller
             'low_stock_threshold' => ['nullable', 'integer', 'min:0'],
             'track_inventory' => ['sometimes', 'boolean'],
             'status' => ['required', 'in:draft,active,archived'],
-            'featured_image' => ['nullable'],
+            // Stored on the public disk: only real images, or e.g. an .html file would be served as a page.
+            'featured_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'images' => ['nullable', 'array'],
             'category_id' => ['nullable', 'exists:product_categories,id'],
             'is_featured' => ['sometimes', 'boolean'],
@@ -189,7 +190,8 @@ class ProductController extends Controller
             'low_stock_threshold' => ['nullable', 'integer', 'min:0'],
             'track_inventory' => ['sometimes', 'boolean'],
             'status' => ['required', 'in:draft,active,archived'],
-            'featured_image' => ['nullable'],
+            // Stored on the public disk: only real images, or e.g. an .html file would be served as a page.
+            'featured_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'remove_featured_image' => ['nullable', 'boolean'],
             'images' => ['nullable', 'array'],
             'category_id' => ['nullable', 'exists:product_categories,id'],
