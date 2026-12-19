@@ -27,6 +27,7 @@
         "smalot/pdfparser": "^2.12",
         "spatie/laravel-medialibrary": "^11.15",
         "spatie/laravel-permission": "^7.0",
+        "symfony/html-sanitizer": "^8.2",
         "tightenco/ziggy": "^2.0"
     },
     "require-dev": {

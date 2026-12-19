@@ -2,6 +2,7 @@
 
 namespace Modules\Ecommerce\Models;
 
+use App\Casts\SanitizedHtml;
 use App\Models\User;
 use Illuminate\Database\Eloquent\{
     Factories\HasFactory,
@@ -41,6 +42,7 @@ class Product extends Model
     ];
 
     protected $casts = [
+        'content' => SanitizedHtml::class,
         'price' => 'decimal:2',
         'sale_price' => 'decimal:2',
         'cost' => 'decimal:2',
