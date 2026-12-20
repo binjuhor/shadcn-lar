@@ -137,7 +137,7 @@ class ConfiguredAiProvider implements AiProvider
             'x-api-key' => app(AiCredentialResolver::class)->apiKey('claude', $actor),
             'anthropic-version' => '2023-06-01',
         ])->timeout(60)->post('https://api.anthropic.com/v1/messages', [
-            'model' => config('services.claude.model', 'claude-sonnet-4-20250514'),
+            'model' => config('services.claude.model', 'claude-sonnet-5-5'),
             'max_tokens' => 2048,
             'system' => $systemPrompt,
             'messages' => $this->claudeMessages($messages),

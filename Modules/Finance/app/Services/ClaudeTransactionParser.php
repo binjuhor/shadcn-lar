@@ -21,7 +21,7 @@ class ClaudeTransactionParser implements TransactionParserInterface
 
     public function __construct()
     {
-        $this->model = config('services.claude.model', 'claude-sonnet-4-20250514');
+        $this->model = config('services.claude.model', 'claude-sonnet-5-5');
     }
 
     public function parseVoice(UploadedFile $audioFile, string $language = 'vi'): array
